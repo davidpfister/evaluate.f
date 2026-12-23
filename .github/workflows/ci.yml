@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # gfortran, gcc and g++ (the C library is compiled as C++)
+      - uses: fortran-lang/setup-fortran@v1
+        with:
+          compiler: gcc
+          version: 14
+
+      # fpm >= 0.13 is required for the platform feature of fpm.toml
+      - uses: fortran-lang/setup-fpm@v7
+        with:
+          fpm-version: latest
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Test
+        run: >
+          fpm test
+          --compiler "$FC" --c-compiler "$CC" --cxx-compiler "$CXX"
+          --flag '-ffree-line-length-none'

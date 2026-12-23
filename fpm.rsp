@@ -1,8 +1,7 @@
-@pretiffy
-option clean --all
-system fprettify .\src\ -r --case 1 1 1 1 -i 4 --strict-indent --enable-replacements --strip-comments --c-relations
-system fprettify .\tests\ -r --case 1 1 1 1 -i 4 --strict-indent --enable-replacements --strip-comments --c-relations
-system fprettify .\examples\calc\ -r --case 1 1 1 1 -i 4 --strict-indent --enable-replacements --strip-comments --c-relations
+@prettify
+system codee format ./src
+system fortitude check ./src --fix
+option run --list
 
 @clean
 option clean --all
@@ -11,12 +10,17 @@ option clean --all
 system rmdir /s /q build
 option build
 
+@generate
+system powershell -ExecutionPolicy Bypass -File ./tools/Update-Collections.ps1
+option run --list
+
 @build
 option build
 
 @test
-options test '-D_QUIET' 
+options test 
 
 @doc
-option clean --all
 system cd ./.dox & doxygen ./Doxyfile.in & cd ..
+system powershell ./tools/Fix-Doxygen.ps1 -Path "./docs"
+option run --list

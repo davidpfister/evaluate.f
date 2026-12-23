@@ -1,4 +1,11 @@
 name = "evaluate"
+version = "1.0.0"
+maintainer = "David Pfister"
+author = "George Benthien"
+description = "fortran function evaluation parser"
+categories = ["parser"]
+keywords = ["equation", "parser"]
+homepage = "https://github.com/davidpfister/evaluate.f"
 
 [preprocess]
 cpp.suffixes = ["F90", "f90"]
@@ -22,3 +29,8 @@ main="main.f90"
 name = "calc"
 source-dir = "examples/calc"
 main = "calc.f90"
+
+[extra.fortitude.check]
+select = ["C", "E", "S"]
+ignore = ["S001", "S061", "C121", "C003", "C072"]
+line-length = 132

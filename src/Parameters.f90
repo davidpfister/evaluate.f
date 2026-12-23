@@ -4,15 +4,15 @@ module evaluate_parameters
     use evaluate_kinds
     use evaluate_string
     use evaluate_value
-    
+
     implicit none; private
-    
+
     !> @class param
     !! @ingroup group_parameters
     !! @brief   Provides a simple class for describing equation parameters.
     !! @verbatim type, private :: param @endverbatim
     !! <h2>Examples</h2>
-    !! The following example demonstrates some of the main members of the 
+    !! The following example demonstrates some of the main members of the
     !! @link evaluate_parameters::param param @endlink class.
     !! @n
     !! @code
@@ -25,10 +25,10 @@ module evaluate_parameters
     !! <h2>Constructors</h2>
     !! Initializes a new instance of the @link evaluate_parameters::param param @endlink class
     !! <h3>param(character(24) symbol, complex(c8) val)</h3>
-    !! 
+    !!
     !! @param[in] symbol the name of the parameter
     !! @param[in] value the value of the parameter as complex(c8)
-    !! 
+    !!
     !! @b Examples
     !! @code{.f90}
     !!  type(param) :: p
@@ -36,29 +36,28 @@ module evaluate_parameters
     !! @endcode
     !! @b Remarks
     type, public :: param
-    !! @cond
+        !! @cond
         character(24)   :: symbol
         complex(c8)     :: val
-    !! @endcond
+        !! @endcond
     end type
-    
+
     integer                  :: nparams = 0, lbuffer = 100
-    type(param), allocatable :: params(:) ! Symbol table
-    
-    
+    type(param), allocatable :: params(:)  ! Symbol table
+
     public :: defparam_c8, &
-              defparam_c4, &
-              defparam_r8, &
-              defparam_r4, &
-              defparam_i8, &
-              defparam_i4, &
-              getparam, &
-              getvalue, &
-              listvar
-    
-    contains
-    
-    subroutine defparam_c8(sym, val, ierr)   
+            defparam_c4, &
+            defparam_r8, &
+            defparam_r4, &
+            defparam_i8, &
+            defparam_i4, &
+            getparam, &
+            getvalue, &
+            listvar
+
+contains
+
+    subroutine defparam_c8(sym, val, ierr)
         character(*), intent(in)        :: sym
         complex(c8), intent(in)         :: val
         integer, intent(out), optional  :: ierr
@@ -66,15 +65,15 @@ module evaluate_parameters
         character(len_trim(sym)) :: usym
         integer :: i
         if (present(ierr)) ierr = 0
-        
+
         call setdefault()
 
         ! Assign val to sym if sym is already in symbol table
         usym = uppercase(sym)
         if (.not. is_letter(sym(1:1)) .or. len_trim(sym) > 24) then
             if (present(ierr)) ierr = 11
-            write (*, *) 'Error: symbol ', trim(sym), ' has improper format'
-            write (*, *)
+            write(*, *) 'Error: symbol ', trim(sym), ' has improper format'
+            write(*, *)
             return
         end if
         do i = 1, nparams
@@ -90,7 +89,7 @@ module evaluate_parameters
             character(*), intent(in) :: sym
             complex(c8), intent(in) :: val
             if (nparams < size(params)) then
-                nparams = nparams + 1 ! Otherwise assign val to new symbol sym
+                nparams = nparams + 1  ! Otherwise assign val to new symbol sym
                 params(nparams)%symbol = sym
                 params(nparams)%val = val
             else
@@ -99,7 +98,7 @@ module evaluate_parameters
                     allocate(temp(nparams + lbuffer))
                     temp(:nparams) = params
                     call move_alloc(temp, params)
-                    
+
                     nparams = nparams + 1
                     params(nparams)%symbol = sym
                     params(nparams)%val = val
@@ -152,7 +151,7 @@ module evaluate_parameters
         vald = cmplx(real(ival, r8), 0.0, c8)
         call defparam_c8(sym, vald)
     end subroutine
-    
+
     !> @brief   Find double precision complex value `var`
     !!          corresponding to symbol `sym`
     !! @ingroup group_parameters
@@ -161,7 +160,7 @@ module evaluate_parameters
     !! @param[out]  ierr (optional) error code
     !!
     !! @b Remarks
-    subroutine getparam(sym, var, ierr) 
+    subroutine getparam(sym, var, ierr)
         character(*), intent(inout)     :: sym
         complex(c8), intent(out)        :: var
         integer, intent(out), optional  :: ierr
@@ -173,8 +172,8 @@ module evaluate_parameters
         sym = adjustl(sym)
         if (.not. is_letter(sym(1:1)) .or. len_trim(sym) > 24) then
             if (present(ierr)) ierr = 11
-            write (*, *) 'Error: symbol ', trim(sym), ' has incorrect format'
-            write (*, *)
+            write(*, *) 'Error: symbol ', trim(sym), ' has incorrect format'
+            write(*, *)
             return
         end if
         ifind = 0
@@ -188,12 +187,12 @@ module evaluate_parameters
         end do
         if (ifind == 0) then
             if (present(ierr)) ierr = 4
-            write (*, *) 'Error: symbol ', trim(sym), ' not in symbol table'
-            write (*, *)
+            write(*, *) 'Error: symbol ', trim(sym), ' not in symbol table'
+            write(*, *)
             return
         end if
     end subroutine
-    
+
     !> @brief   Finds double precision complex value
     !!          corresponding to number string `xinchar`
     !!          or value in symbol table corresponding
@@ -204,24 +203,24 @@ module evaluate_parameters
     !! @param[out] ierr (optional) error code
     !!
     !! @b Remarks
-    subroutine getvalue(xinchar, cval, ierr) 
+    subroutine getvalue(xinchar, cval, ierr)
         character(*), intent(inout)     :: xinchar
         complex(c8), intent(out)        :: cval
         integer, intent(out), optional  :: ierr
         !private
         real(r8) :: rval
         integer :: ios
-        
+
         if (present(ierr)) ierr = 0
 
-        if (is_letter(xinchar(1:1))) then ! xinchar is a symbol
+        if (is_letter(xinchar(1:1))) then  ! xinchar is a symbol
             call getparam(xinchar, cval)
-        else ! xinchar is a number string
-            call value(xinchar, rval, ios) ! rval is the value of xinchar
+        else  ! xinchar is a number string
+            call value(xinchar, rval, ios)  ! rval is the value of xinchar
             if (ios > 0) then
                 if (present(ierr)) ierr = 3
-                write (*, *) 'Error: number string ', trim(xinchar), ' does not correspond to a valid number'
-                write (*, *)
+                write(*, *) 'Error: number string ', trim(xinchar), ' does not correspond to a valid number'
+                write(*, *)
             end if
             cval = cmplx(rval, 0.0_r8, c8)
             return
@@ -235,19 +234,19 @@ module evaluate_parameters
     subroutine listvar()
         integer :: i
 
-        write (*, '(/a)') ' VARIABLE LIST:'
+        write(*, '(/a)') ' VARIABLE LIST:'
         call setdefault()
         do i = 1, nparams
-            write (*, *) trim(params(i)%symbol), ' = ', params(i)%val
+            write(*, *) trim(params(i)%symbol), ' = ', params(i)%val
         end do
     end subroutine
-    
+
     !> @private
     subroutine setdefault()
-        if (nparams == 0) then ! Initialize symbol table
+        if (nparams == 0) then  ! Initialize symbol table
             if (allocated(params)) deallocate(params)
             allocate(params(lbuffer))
-            
+
             params(1)%symbol = 'PI'
             params(1)%val = (3.14159265358979_r8, 0.0_r8)
             params(2)%symbol = 'I'
@@ -255,5 +254,5 @@ module evaluate_parameters
             nparams = 2
         end if
     end subroutine
-    
+
 end module

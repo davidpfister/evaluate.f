@@ -2,23 +2,23 @@
 !! @brief String module
 module evaluate_string
     implicit none; private
-    
+
     public :: uppercase, &
-              is_letter
-    
-    contains
-    
+            is_letter
+
+contains
+
     !> @brief   Check if the character is a letter
     !! @ingroup group_string
     !! @param[in] ch input character
     !!
-    !! @returns 
+    !! @returns
     !! _logical_. `.true.` if the character is a letter, `.false.` otherwise.
     !!
     !! @b Examples
     !! @code
     !! character(*), parameter :: input = 'abcd'
-    !! integer :: i 
+    !! integer :: i
     !! do i = 1, 4
     !!     if (is_letter(input(i:i))) then
     !!         print*, input(i:i)
@@ -34,13 +34,13 @@ module evaluate_string
         select case (ch)
         case ('A':'Z')
             res = .true.
-		case ('a':'z')
-			res = .true.
+        case ('a':'z')
+            res = .true.
         case default
             res = .false.
         end select
     end function
-    
+
     !> @brief   Convert string to upper case
     !! @ingroup group_string
     !! param[in] str input string
@@ -85,5 +85,5 @@ module evaluate_string
             end if
         end do
     end function
-    
+
 end module

@@ -1,4 +1,5 @@
-#include "../include/assertion.inc"
+#include <assertion.inc>
+
 TESTPROGRAM(main)
 
     TEST('evaluate_tests')

@@ -1,0 +1,52 @@
+name: Docs
+
+# Builds the documentation with Doxygen and publishes it on GitHub Pages.
+# The generated site is not committed: in the repository settings, Pages must use
+# "GitHub Actions" as its source (Settings > Pages > Build and deployment).
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push does not cancel a deployment in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+
+      # Doxyfile.in writes the site to ../docs
+      - name: Build
+        working-directory: .dox
+        run: doxygen Doxyfile.in
+
+      - name: Post-process
+        shell: pwsh
+        run: ./tools/Fix-Doxygen.ps1 -Path ./docs
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
